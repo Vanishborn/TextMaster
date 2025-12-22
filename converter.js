@@ -131,7 +131,7 @@
             return text.split('').map(ch => ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase()).join('');
         },
         underscores(text) { return text.replace(/_/g, " "); },
-        to_underscores(text) { return text.replace(/ /g, "_"); }
+        to_underscores(text) { return text.replace(/[ \u00A0]/g, "_"); }
     };
 
     async function applyTransform(transformKey) {
