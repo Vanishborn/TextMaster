@@ -18,7 +18,8 @@
             alternating: { buttonId: "#alternating", fn: "alternating" },
             title: { buttonId: "#title", fn: "title" },
             inverse: { buttonId: "#inverse", fn: "inverse" },
-            underscores: { buttonId: "#underscores", fn: "underscores" }
+            underscores: { buttonId: "#underscores", fn: "underscores" },
+            to_underscores: { buttonId: "#to_underscores", fn: "to_underscores" }
         }
     };
 
@@ -129,7 +130,8 @@
         inverse(text) {
             return text.split('').map(ch => ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase()).join('');
         },
-        underscores(text) { return text.replace(/_/g, " "); }
+        underscores(text) { return text.replace(/_/g, " "); },
+        to_underscores(text) { return text.replace(/ /g, "_"); }
     };
 
     async function applyTransform(transformKey) {
