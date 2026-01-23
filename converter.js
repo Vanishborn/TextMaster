@@ -134,8 +134,8 @@
 		underscores(text) { return text.replace(/_/g, " "); },
 		to_underscores(text) { return text.replace(/[ \u00A0]/g, "_"); },
 		fasta(text) {
-			const clean = text.replace(/\s/g, "");
-			return (clean.match(/.{1,60}/g) || []).join('\n');
+			const oneLine = text.replace(/\s+/g, "");
+			return (oneLine.match(/.{1,60}/g) || []).join('\n');
 		}
 	};
 
