@@ -2,78 +2,79 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8" />
-    <title>Text Master</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="author" content="Henry Li">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&family=Roboto:wght@400;500;700&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="styles.css" />
-    <link rel="apple-touch-icon" sizes="180x180" href="static/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="static/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="static/favicon-16x16.png">
-    <link rel="manifest" href="static/site.webmanifest">
+	<meta charset="UTF-8" />
+	<title>Text Master</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<meta name="author" content="Henry Li">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link
+		href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&family=Roboto:wght@400;500;700&display=swap"
+		rel="stylesheet">
+	<link rel="stylesheet" href="styles.css" />
+	<link rel="apple-touch-icon" sizes="180x180" href="static/apple-touch-icon.png">
+	<link rel="icon" type="image/png" sizes="32x32" href="static/favicon-32x32.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="static/favicon-16x16.png">
+	<link rel="manifest" href="static/site.webmanifest">
 </head>
 
 <body>
-    <div class="app-wrapper">
-        <div class="container">
-            <header>
-                <div class="header-content">
-                    <h1>Text Master</h1>
-                    <div class="pill-badge-outlined">
-                        <span class="pill-dot"></span>
-                        <span>Live v1.0</span>
-                    </div>
-                </div>
-                <p class="subtitle">
-                    Type or paste text below. Click an operation to convert and <span
-                        class="highlight">auto-copy</span>.
-                </p>
-            </header>
+	<div class="app-wrapper">
+		<div class="container">
+			<header>
+				<div class="header-content">
+					<h1>Text Master</h1>
+					<div class="pill-badge-outlined">
+						<span class="pill-dot"></span>
+						<span>Live v1.0</span>
+					</div>
+				</div>
+				<p class="subtitle">
+					Type or paste text below. Click an operation to convert and <span
+						class="highlight">auto-copy</span>.
+				</p>
+			</header>
 
-            <section class="toolbar" aria-label="Case tools">
-                <div class="toolbar-row">
-                    <button id="sentence" class="btn">Sentence</button>
-                    <button id="lower" class="btn">lower</button>
-                    <button id="upper" class="btn">UPPER</button>
-                    <button id="capitalized" class="btn">Capitalized</button>
-                    <button id="title" class="btn">Title Case</button>
-                    <button id="alternating" class="btn">aLtErNaTiNg</button>
-                    <button id="inverse" class="btn">InVeRsE</button>
-                    <button id="underscores" class="btn">_ to Space</button>
-                    <button id="to_underscores" class="btn">Space to _</button>
-                </div>
-            </section>
+			<section class="toolbar" aria-label="Case tools">
+				<div class="toolbar-row">
+					<button id="sentence" class="btn">Sentence</button>
+					<button id="lower" class="btn">lower</button>
+					<button id="upper" class="btn">UPPER</button>
+					<button id="capitalized" class="btn">Capitalized</button>
+					<button id="title" class="btn">Title Case</button>
+					<button id="alternating" class="btn">aLtErNaTiNg</button>
+					<button id="inverse" class="btn">InVeRsE</button>
+					<button id="underscores" class="btn">_ to Space</button>
+					<button id="to_underscores" class="btn">Space to _</button>
+					<button id="fasta" class="btn">FASTA</button>
+				</div>
+			</section>
 
-            <div class="editor-expand-area">
-                <textarea id="content" maxlength="100000" placeholder="Type or paste your content here..."
-                    spellcheck="false" autofocus></textarea>
-                <div class="status-message" id="status" aria-live="polite"></div>
-            </div>
+			<div class="editor-expand-area">
+				<textarea id="content" maxlength="100000" placeholder="Type or paste your content here..."
+					spellcheck="false" autofocus></textarea>
+				<div class="status-message" id="status" aria-live="polite"></div>
+			</div>
 
-            <footer class="app-footer">
-                <div class="stats" aria-live="polite">
-                    <span><strong id="char_count">0</strong> chars</span>
-                    <span><strong id="word_count">0</strong> words</span>
-                    <span><strong id="sent_count">0</strong> sentences</span>
-                    <span><strong id="line_count">0</strong> lines</span>
-                </div>
-                <div class="actions">
-                    <button id="clear" class="btn btn-text text-danger">Clear</button>
-                    <button id="download" class="btn btn-filled icon-btn">
-                        <span>Download</span>
-                        <span class="icon">↓</span>
-                    </button>
-                </div>
-            </footer>
-        </div>
-    </div>
+			<footer class="app-footer">
+				<div class="stats" aria-live="polite">
+					<span><strong id="char_count">0</strong> chars</span>
+					<span><strong id="word_count">0</strong> words</span>
+					<span><strong id="sent_count">0</strong> sentences</span>
+					<span><strong id="line_count">0</strong> lines</span>
+				</div>
+				<div class="actions">
+					<button id="clear" class="btn btn-text text-danger">Clear</button>
+					<button id="download" class="btn btn-filled icon-btn">
+						<span>Download</span>
+						<span class="icon">↓</span>
+					</button>
+				</div>
+			</footer>
+		</div>
+	</div>
 
-    <script src="converter.js"></script>
+	<script src="converter.js"></script>
 </body>
 
 </html>
