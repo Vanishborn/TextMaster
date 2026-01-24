@@ -26,7 +26,7 @@
 					<h1>Text Master</h1>
 					<div class="pill-badge-outlined">
 						<span class="pill-dot"></span>
-						<span>Live v1.1</span>
+						<span>Live v2.0</span>
 					</div>
 				</div>
 				<p class="subtitle">
@@ -35,18 +35,46 @@
 				</p>
 			</header>
 
-			<section class="toolbar" aria-label="Case tools">
-				<div class="toolbar-row">
-					<button id="sentence" class="btn">Sentence</button>
-					<button id="lower" class="btn">lower</button>
-					<button id="upper" class="btn">UPPER</button>
-					<button id="capitalized" class="btn">Capitalized</button>
-					<button id="title" class="btn">Title Case</button>
-					<button id="alternating" class="btn">aLtErNaTiNg</button>
-					<button id="inverse" class="btn">InVeRsE</button>
-					<button id="underscores" class="btn">_ to Space</button>
-					<button id="to_underscores" class="btn">Space to _</button>
-					<button id="fasta" class="btn">FASTA</button>
+			<section class="toolbar" aria-label="Text tools">
+			
+				<div class="toolbar-section">
+					<div class="section-label">Transformation</div>
+					<div class="toolbar-row">
+						<button id="sentence" class="btn">Sentence</button>
+						<button id="lower" class="btn">lower</button>
+						<button id="upper" class="btn">UPPER</button>
+						<button id="capitalized" class="btn">Capitalized</button>
+						<button id="title" class="btn">Title Case</button>
+						<button id="alternating" class="btn">aLtErNaTiNg</button>
+						<button id="inverse" class="btn">InVeRsE</button>
+						<button id="underscores" class="btn">_ &rarr; Space</button>
+						<button id="to_underscores" class="btn">Space &rarr; _</button>
+					</div>
+				</div>
+			
+				<div class="toolbar-section">
+					<div class="section-label">Remove</div>
+					<div class="toolbar-row">
+						<button id="rm_space" class="btn">Space</button>
+						<button id="rm_numbers" class="btn">Numbers</button>
+						<button id="rm_upper" class="btn">Upper</button>
+						<button id="rm_lower" class="btn">Lower</button>
+						<button id="rm_punctuation" class="btn">,.?!$</button>
+						<button id="rm_lines" class="btn">Empty Lines</button>
+						<button id="rm_nonascii" class="btn">Non-ASCII</button>
+						<button id="rm_tags" class="btn">HTML Tags</button>
+					</div>
+				</div>
+			
+				<div class="toolbar-section">
+					<div class="section-label">Bioinformatics</div>
+					<div class="toolbar-row">
+						<button id="fasta" class="btn">FASTA</button>
+						<button id="bio_clean" class="btn">Clean</button>
+						<button id="bio_transcribe" class="btn">DNA &rarr; RNA</button>
+						<button id="bio_revcomp" class="btn">Rev-Comp</button>
+						<button id="bio_translate" class="btn">DNA &rarr; Protein</button>
+					</div>
 				</div>
 			</section>
 

@@ -11,6 +11,7 @@
 			clearBtn: "#clear"
 		},
 		operations: {
+			// --- Section 1: Transformation ---
 			sentence: { buttonId: "#sentence", fn: "sentence" },
 			lower: { buttonId: "#lower", fn: "lower" },
 			upper: { buttonId: "#upper", fn: "upper" },
@@ -20,8 +21,44 @@
 			inverse: { buttonId: "#inverse", fn: "inverse" },
 			underscores: { buttonId: "#underscores", fn: "underscores" },
 			to_underscores: { buttonId: "#to_underscores", fn: "to_underscores" },
-			fasta: { buttonId: "#fasta", fn: "fasta" }
+
+			// --- Section 2: Remove ---
+			rm_space: { buttonId: "#rm_space", fn: "rm_space" },
+			rm_numbers: { buttonId: "#rm_numbers", fn: "rm_numbers" },
+			rm_upper: { buttonId: "#rm_upper", fn: "rm_upper" },
+			rm_lower: { buttonId: "#rm_lower", fn: "rm_lower" },
+			rm_punctuation: { buttonId: "#rm_punctuation", fn: "rm_punctuation" },
+			rm_lines: { buttonId: "#rm_lines", fn: "rm_lines" },
+			rm_nonascii: { buttonId: "#rm_nonascii", fn: "rm_nonascii" },
+			rm_tags: { buttonId: "#rm_tags", fn: "rm_tags" },
+
+			// --- Section 3: Bioinformatics ---
+			fasta: { buttonId: "#fasta", fn: "fasta" },
+			bio_clean: { buttonId: "#bio_clean", fn: "bio_clean" },
+			bio_transcribe: { buttonId: "#bio_transcribe", fn: "bio_transcribe" },
+			bio_revcomp: { buttonId: "#bio_revcomp", fn: "bio_revcomp" },
+			bio_translate: { buttonId: "#bio_translate", fn: "bio_translate" }
 		}
+	};
+
+	// --- GENETIC CODON TABLE ---
+	const CODON_MAP = {
+		'ATA': 'I', 'ATC': 'I', 'ATT': 'I', 'ATG': 'M',
+		'ACA': 'T', 'ACC': 'T', 'ACG': 'T', 'ACT': 'T',
+		'AAC': 'N', 'AAT': 'N', 'AAA': 'K', 'AAG': 'K',
+		'AGC': 'S', 'AGT': 'S', 'AGA': 'R', 'AGG': 'R',
+		'CTA': 'L', 'CTC': 'L', 'CTG': 'L', 'CTT': 'L',
+		'CCA': 'P', 'CCC': 'P', 'CCG': 'P', 'CCT': 'P',
+		'CAC': 'H', 'CAT': 'H', 'CAA': 'Q', 'CAG': 'Q',
+		'CGA': 'R', 'CGC': 'R', 'CGG': 'R', 'CGT': 'R',
+		'GTA': 'V', 'GTC': 'V', 'GTG': 'V', 'GTT': 'V',
+		'GCA': 'A', 'GCC': 'A', 'GCG': 'A', 'GCT': 'A',
+		'GAC': 'D', 'GAT': 'D', 'GAA': 'E', 'GAG': 'E',
+		'GGA': 'G', 'GGC': 'G', 'GGG': 'G', 'GGT': 'G',
+		'TCA': 'S', 'TCC': 'S', 'TCG': 'S', 'TCT': 'S',
+		'TTC': 'F', 'TTT': 'F', 'TTA': 'L', 'TTG': 'L',
+		'TAC': 'Y', 'TAT': 'Y', 'TAA': '*', 'TAG': '*',
+		'TGC': 'C', 'TGT': 'C', 'TGA': '*', 'TGG': 'W',
 	};
 
 	const textarea = document.querySelector(config.selectors.textarea);
@@ -64,7 +101,6 @@
 		charCountEl.textContent = text.length;
 		wordCountEl.textContent = cleanText ? cleanText.split(/\s+/).length : 0;
 		sentCountEl.textContent = text.split(/[.!?]+/).filter(s => s.trim()).length;
-
 		lineCountEl.textContent = cleanText ? cleanText.split(/\n/).length : 0;
 	}
 
@@ -83,7 +119,7 @@
 				return true;
 			} catch (err) { console.error(err); }
 		}
-
+		// Fallback
 		const temp = document.createElement("textarea");
 		temp.value = text;
 		temp.style.position = "fixed";
@@ -102,6 +138,7 @@
 	}
 
 	const transforms = {
+		// --- TRANSFORMATION ---
 		sentence(text) {
 			return text.toLowerCase().replace(/(^\s*[a-zA-Z]|[.!?]\s+[a-zA-Z])/g, match => match.toUpperCase());
 		},
@@ -133,9 +170,52 @@
 		},
 		underscores(text) { return text.replace(/_/g, " "); },
 		to_underscores(text) { return text.replace(/[ \u00A0]/g, "_"); },
+
+		// --- REMOVE ---
+		rm_space(text) { return text.replace(/\s/g, ""); },
+		rm_numbers(text) { return text.replace(/[0-9]/g, ""); },
+		rm_upper(text) { return text.replace(/[A-Z]/g, ""); },
+		rm_lower(text) { return text.replace(/[a-z]/g, ""); },
+		rm_punctuation(text) { return text.replace(/[,.?!$]/g, ""); },
+		rm_lines(text) { return text.replace(/^\s*[\r\n]/gm, ""); }, // Removes empty lines
+		rm_nonascii(text) { return text.replace(/[^\x00-\x7F]/g, ""); },
+		rm_tags(text) { return text.replace(/<\/?[^>]+(>|$)/g, ""); }, // Removes HTML tags
+
+		// --- BIOINFORMATICS ---
 		fasta(text) {
 			const oneLine = text.replace(/\s+/g, "");
 			return (oneLine.match(/.{1,60}/g) || []).join('\n');
+		},
+		bio_clean(text) {
+			// Keep only A, T, C, G, U, N (case insensitive)
+			return text.replace(/[^ATCGUNatcgun]/g, "").toUpperCase();
+		},
+		bio_transcribe(text) {
+			// DNA to RNA (T -> U)
+			return text.toUpperCase().replace(/T/g, "U");
+		},
+		bio_revcomp(text) {
+			// Reverse Complement
+			const complementMap = { 'A': 'T', 'T': 'A', 'U': 'A', 'C': 'G', 'G': 'C', 'N': 'N' };
+			return text
+				.toUpperCase()
+				.split('')
+				.reverse()
+				.map(ch => complementMap[ch] || ch)
+				.join('');
+		},
+		bio_translate(text) {
+			let seq = text.replace(/[^ATCGU]/gi, "").toUpperCase();
+			seq = seq.replace(/U/g, "T");
+
+			let protein = "";
+			for (let i = 0; i < seq.length; i += 3) {
+				const codon = seq.substr(i, 3);
+				if (codon.length === 3) {
+					protein += CODON_MAP[codon] || "?";
+				}
+			}
+			return protein;
 		}
 	};
 
@@ -183,12 +263,8 @@
 
 	function handlePaste(e) {
 		e.preventDefault();
-
 		let pasted = (e.clipboardData || window.clipboardData).getData('text');
-
-		if (pasted) {
-			pasted = pasted.trim();
-		}
+		if (pasted) pasted = pasted.trim();
 
 		if (document.queryCommandSupported('insertText')) {
 			document.execCommand('insertText', false, pasted);
@@ -199,15 +275,12 @@
 			textarea.value = text.substring(0, start) + pasted + text.substring(end);
 			textarea.selectionStart = textarea.selectionEnd = start + pasted.length;
 		}
-
 		updateCounts();
 	}
 
 	function init() {
 		if (!textarea) return;
-
 		textarea.addEventListener("input", updateCounts);
-
 		textarea.addEventListener("paste", handlePaste);
 
 		Object.values(config.operations).forEach(op => {
