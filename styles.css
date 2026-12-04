@@ -1,330 +1,840 @@
 :root {
-	--bg: #121212;
-	--surface: #1e1e1e;
-	--surface-border: #333;
+	color-scheme: light dark;
 
-	--primary: #22c55e;
-	--secondary: #0ea5e9;
-	/* Blue */
-	--error: #ef4444;
+	--bg: #fff;
+	--bg-rgb: 255 255 255;
+	--ink: #1d1d1f;
+	--ink-2: rgb(60 60 67 / .76);
+	--ink-3: rgb(60 60 67 / .4);
+	--fill: rgb(120 120 128 / .12);
+	--fill-2: rgb(120 120 128 / .2);
+	--fill-3: rgb(120 120 128 / .3);
+	--thumb: #fff;
+	--glass: rgb(255 255 255 / .72);
+	--glass-edge: rgb(0 0 0 / .08);
+	--shadow: 0 8px 28px rgb(0 0 0 / .12), 0 1px 3px rgb(0 0 0 / .08);
+	--accent: #0071e3;
+	--accent-ink: #0066cc;
+	--accent-soft: rgb(0 113 227 / .14);
+	--selection: rgb(0 113 227 / .24);
+	--warn: #b25000;
+	--error: #d70015;
 
-	--text-main: #e3e3e3;
-	--text-muted: #9ca3af;
+	--row: 3.25rem;
+	--ops: 2.75rem;
+	--top: calc(var(--row) + var(--ops) + env(safe-area-inset-top));
+	--edge: 1.25rem;
+	--side: max(var(--edge), (100% - 72rem) / 2);
 
-	--font-sans: "Roboto", -apple-system, BlinkMacSystemFont, sans-serif;
-	--font-mono: "Roboto Mono", monospace;
+	/* A critically damped spring: quick off the mark, settles without overshoot. */
+	--spring: linear(0, .0265 2.5%, .0902 5%, .1734 7.5%, .2642 10%, .3554 12.5%, .4422 15%, .594 20%, .7127 25%, .8009 30%, .8641 35%, .9084 40%, .9503 47.5%, .9734 55%, .9887 65%, .997 80%, 1);
+	--out: cubic-bezier(.23, 1, .32, 1);
+
+	--sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	--mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--bg: #1c1c1e;
+		--bg-rgb: 28 28 30;
+		--ink: #f5f5f7;
+		--ink-2: rgb(235 235 245 / .62);
+		--ink-3: rgb(235 235 245 / .32);
+		--fill: rgb(120 120 128 / .24);
+		--fill-2: rgb(120 120 128 / .34);
+		--fill-3: rgb(120 120 128 / .46);
+		--thumb: #636366;
+		--glass: rgb(50 50 54 / .72);
+		--glass-edge: rgb(255 255 255 / .12);
+		--shadow: 0 8px 28px rgb(0 0 0 / .4), 0 1px 3px rgb(0 0 0 / .3);
+		--accent-ink: #409cff;
+		--accent-soft: rgb(64 156 255 / .22);
+		--selection: rgb(10 132 255 / .4);
+		--warn: #d96a00;
+		--error: #ff453a;
+	}
 }
 
 * {
 	box-sizing: border-box;
 }
 
+html,
 body {
+	height: 100%;
 	margin: 0;
-	height: 100vh;
-	background-color: var(--bg);
-	color: var(--text-main);
-	font-family: var(--font-sans);
 	overflow: hidden;
+	overscroll-behavior: none;
 }
 
-.app-wrapper {
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	height: 100%;
-	width: 100%;
+body {
+	background: var(--bg);
+	color: var(--ink);
+	font: .8125rem/1.3 var(--sans);
+	-webkit-font-smoothing: antialiased;
+	-webkit-tap-highlight-color: transparent;
+	-webkit-text-size-adjust: 100%;
+}
+
+button,
+input,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+
+button {
+	appearance: none;
+	margin: 0;
 	padding: 0;
+	border: 0;
+	background: none;
+	cursor: default;
 }
 
-@media (min-width: 768px) {
-	.app-wrapper {
-		padding: 24px;
+[hidden] {
+	display: none !important;
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent-ink);
+	outline-offset: 2px;
+}
+
+::selection {
+	background: var(--selection);
+}
+
+/* Shell. The height follows the visible viewport, so the bars stay put above a phone keyboard. */
+
+.app {
+	position: fixed;
+	inset: 0 0 auto;
+	height: var(--vh, 100vh);
+}
+
+@supports (height: 100dvh) {
+	.app {
+		height: var(--vh, 100dvh);
 	}
 }
 
-.container {
-	background-color: var(--bg);
+/* Editor. It fills the window; the bars float over it and the text scrolls beneath them.
+   Padding leaves room at both ends, scroll-padding keeps the caret out from under the bars. */
+
+#text {
+	position: absolute;
+	inset: 0;
 	width: 100%;
 	height: 100%;
-	max-width: 1100px;
-	display: flex;
-	flex-direction: column;
-	position: relative;
+	margin: 0;
+	padding: calc(var(--top) + 1rem) var(--side) calc(6rem + env(safe-area-inset-bottom));
+	scroll-padding: calc(var(--top) + .5rem) 0 calc(6rem + env(safe-area-inset-bottom));
+	border: 0;
+	outline: 0;
+	resize: none;
+	background: none;
+	font: .9375rem/1.6 var(--mono);
+	caret-color: var(--accent-ink);
+	tab-size: 4;
+	scrollbar-width: thin;
+	scrollbar-color: var(--ink-3) transparent;
 }
 
-@media (min-width: 768px) {
-	.container {
-		background-color: var(--surface);
-		border-radius: 16px;
-		height: 90vh;
-		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-		border: 1px solid var(--surface-border);
-	}
+#text::placeholder {
+	color: var(--ink-2);
 }
 
-/* Header */
-header {
-	padding: 16px 24px;
-	border-bottom: 1px solid var(--surface-border);
-	flex-shrink: 0;
+/* Top bar */
+
+.bar {
+	position: absolute;
+	inset: 0 0 auto;
+	z-index: 1;
+	padding: env(safe-area-inset-top) var(--side) 0;
+	user-select: none;
+	-webkit-user-select: none;
 }
 
-.header-content {
+/* The bar's material shows only once text has scrolled under it, and below the bar it fades
+   out instead of ending in a line. The tint is dense enough to keep the controls readable
+   where the blur does not render, and the fade is a separate layer because a backdrop blur
+   under a mask is not dependable across browsers. */
+.bar::before,
+.bar::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: linear-gradient(rgb(var(--bg-rgb) / .9), rgb(var(--bg-rgb) / .95));
+	-webkit-backdrop-filter: blur(20px) saturate(180%);
+	backdrop-filter: blur(20px) saturate(180%);
+	opacity: 0;
+	transition: opacity .25s;
+	pointer-events: none;
+}
+
+.bar::after {
+	inset: 100% 0 auto;
+	height: 1.25rem;
+	background: linear-gradient(rgb(var(--bg-rgb) / .95), rgb(var(--bg-rgb) / 0));
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+.bar[data-over]::before,
+.bar[data-over]::after {
+	opacity: 1;
+}
+
+.row {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
-	margin-bottom: 6px;
+	gap: .75rem;
+	height: var(--row);
 }
 
 h1 {
-	margin: 0;
-	font-size: 1.2rem;
-	font-weight: 500;
-}
-
-.subtitle {
-	margin: 0;
-	color: var(--text-muted);
-	font-size: 0.85rem;
-}
-
-.highlight {
-	color: var(--primary);
-	font-weight: 500;
-}
-
-/* Blue Pill (Top Right) */
-.pill-badge-outlined {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	padding: 4px 10px;
-	border-radius: 999px;
-	border: 1px solid #333;
-	background: rgba(255, 255, 255, 0.03);
-	font-size: 0.75rem;
-	color: var(--text-muted);
-	font-weight: 500;
-}
-
-.pill-dot {
-	width: 6px;
-	height: 6px;
-	border-radius: 50%;
-	background: var(--secondary);
-	box-shadow: 0 0 6px var(--secondary);
-}
-
-/* Toolbar */
-.toolbar {
-	padding: 10px 24px;
-	background: var(--bg);
-	border-bottom: 1px solid var(--surface-border);
-	overflow-x: auto;
-	flex-shrink: 0;
-}
-
-@media (min-width: 768px) {
-	.toolbar {
-		background: transparent;
-	}
-}
-
-.toolbar-row {
-	display: flex;
-	gap: 8px;
-	flex-wrap: wrap;
-}
-
-.btn {
-	appearance: none;
-	border: 1px solid var(--surface-border);
-	background: transparent;
-	color: var(--text-muted);
-	font-family: var(--font-sans);
-	font-size: 0.85rem;
-	padding: 6px 14px;
-	border-radius: 6px;
-	cursor: pointer;
-	transition: all 0.1s ease;
-}
-
-.btn:hover {
-	background: #2a2a2a;
-	color: var(--text-main);
-}
-
-.btn:active {
-	transform: translateY(1px);
-}
-
-.btn-filled {
-	background: var(--secondary);
-	color: #000;
-	border: none;
-}
-
-.btn-filled:hover {
-	background: #0284c7;
-	color: #000;
-}
-
-.btn-text {
-	border: none;
-	padding: 6px 12px;
-}
-
-.text-danger {
-	color: var(--error);
-}
-
-.icon-btn {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-}
-
-.editor-expand-area {
-	flex: 1;
-	display: flex;
-	flex-direction: column;
-	position: relative;
-	overflow: hidden;
-}
-
-textarea {
-	width: 100%;
-	height: 100%;
-	/* Fills the expansion area */
-	background: transparent;
-	color: var(--text-main);
-	border: none;
-	resize: none;
-	/* Size controlled by flexbox now */
-	padding: 24px;
-	font-family: var(--font-mono);
-	font-size: 1rem;
-	line-height: 1.6;
-	outline: none;
-}
-
-textarea::placeholder {
-	color: #444;
-}
-
-/* Footer (Stats & Actions) */
-.app-footer {
-	padding: 12px 24px;
-	background: var(--bg);
-	border-top: 1px solid var(--surface-border);
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 12px;
-	flex-shrink: 0;
-}
-
-@media (min-width: 768px) {
-	.app-footer {
-		background: transparent;
-	}
-}
-
-.stats {
-	display: flex;
-	gap: 16px;
-	font-size: 0.75rem;
-	color: var(--text-muted);
-}
-
-.stats strong {
-	color: var(--text-main);
+	margin: 0 .25rem 0 0;
+	font-size: 1.0625rem;
 	font-weight: 600;
+	letter-spacing: -.015em;
+	white-space: nowrap;
+}
+
+h1 small {
+	margin-left: .125rem;
+	font-size: .6875rem;
+	font-weight: 500;
+	letter-spacing: 0;
+	color: var(--ink-2);
+}
+
+/* Segmented control. Every segment is one fixed step wide, so the thumb moves by whole
+   steps on transform alone, and the strip scrolls sideways where it does not fit. */
+
+.tabs {
+	--step: 4.75rem;
+	position: relative;
+	order: 1;
+	flex: 0 1 auto;
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: var(--step);
+	min-width: 0;
+	padding: 2px;
+	border-radius: 999px;
+	background: var(--fill);
+	overflow-x: auto;
+	scrollbar-width: none;
+	transition: opacity .2s;
+}
+
+.tabs::-webkit-scrollbar,
+.ops::-webkit-scrollbar {
+	display: none;
+}
+
+.tabs input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.tabs label {
+	position: relative;
+	display: grid;
+	place-items: center;
+	height: 1.75rem;
+	border-radius: 999px;
+	font-weight: 500;
+	white-space: nowrap;
+	transition: opacity .15s;
+}
+
+.tabs label:active {
+	opacity: .55;
+}
+
+.tabs input:focus-visible + label {
+	outline: 2px solid var(--accent-ink);
+	outline-offset: -2px;
+}
+
+/* The thumb is drawn once the script has set --i, so it never slides in from the first tab on load. */
+.tabs:not([style]) .thumb {
+	display: none;
+}
+
+.thumb {
+	position: absolute;
+	inset: 2px auto 2px 2px;
+	width: var(--step);
+	border-radius: 999px;
+	background: var(--thumb);
+	box-shadow: 0 1px 4px rgb(0 0 0 / .14), 0 0 0 .5px rgb(0 0 0 / .04);
+	transform: translateX(calc(var(--i, 0) * 100%));
+	transition: transform .45s var(--spring);
+}
+
+/* Search. A field where there is room, an icon that opens into the tab strip where there is not. */
+
+.search {
+	position: relative;
+	order: 2;
+	flex: 0 0 12.5rem;
+	margin-left: auto;
+}
+
+.search::before {
+	content: "";
+	position: absolute;
+	left: .5625rem;
+	top: 50%;
+	width: .9375rem;
+	height: .9375rem;
+	margin-top: -.46875rem;
+	--glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+	background: var(--ink-2);
+	-webkit-mask: var(--glyph);
+	mask: var(--glyph);
+	pointer-events: none;
+}
+
+.search input,
+#replace input[type="text"] {
+	width: 100%;
+	height: 2rem;
+	margin: 0;
+	padding: 0 .75rem;
+	border: 0;
+	border-radius: 999px;
+	outline: 0;
+	background: var(--fill);
+	appearance: none;
+	-webkit-appearance: none;
+	transition: box-shadow .15s;
+}
+
+.search input {
+	padding: 0 2.75rem 0 1.875rem;
+}
+
+.search input::placeholder,
+#replace input::placeholder {
+	color: var(--ink-2);
+}
+
+.search input:focus-visible,
+#replace input[type="text"]:focus-visible {
+	box-shadow: 0 0 0 3px var(--accent-soft), inset 0 0 0 1px var(--accent-ink);
+}
+
+.search kbd {
+	position: absolute;
+	right: .75rem;
+	top: 50%;
+	transform: translateY(-50%);
+	font: inherit;
+	font-size: .75rem;
+	color: var(--ink-2);
+	pointer-events: none;
+}
+
+.search input:focus ~ kbd,
+.search input:not(:placeholder-shown) ~ kbd {
+	display: none;
+}
+
+/* Icon buttons */
+
+.history {
+	order: 3;
+	display: flex;
+}
+
+.icon {
+	display: grid;
+	grid-auto-flow: column;
+	place-items: center;
+	gap: .375rem;
+	min-width: 2rem;
+	height: 2rem;
+	border-radius: 999px;
+	font-weight: 500;
+	transition: background-color .15s, transform .12s var(--out), opacity .2s;
+}
+
+.icon.labeled {
+	padding: 0 .75rem 0 .625rem;
+}
+
+.icon svg {
+	width: 1.125rem;
+	height: 1.125rem;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.7;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.icon:disabled {
+	opacity: .3;
+}
+
+.icon:not(:disabled):active {
+	background: var(--fill-2);
+	transform: scale(.94);
+}
+
+/* Operations. One row, one panel at a time. Panels sit side by side in tab order,
+   so a panel arrives from the side its tab is on and leaves the way it came. */
+
+.ops {
+	position: relative;
+	display: grid;
+	align-items: center;
+	height: var(--ops);
+	margin: 0 calc(-1 * var(--edge));
+	padding: 0 var(--edge);
+	overflow-x: auto;
+	scrollbar-width: none;
+	-webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent);
+	mask-image: linear-gradient(90deg, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent);
+}
+
+.panel {
+	position: absolute;
+	left: var(--edge);
+	display: flex;
+	align-items: center;
+	gap: .375rem;
+	width: max-content;
+	max-width: calc(100% - 2 * var(--edge)); /* a hidden panel must not widen the row's scroll area */
+	overflow: hidden;
+	visibility: hidden;
+	opacity: 0;
+	transform: translateX(calc(var(--from, 1) * .75rem));
+	transition: opacity .1s, transform .4s var(--spring), visibility 0s .1s;
+	pointer-events: none;
+}
+
+.panel[data-on] {
+	position: relative;
+	left: 0;
+	max-width: none;
+	overflow: visible;
+	visibility: visible;
+	opacity: 1;
+	transform: none;
+	transition: opacity .2s .07s, transform .4s var(--spring);
+	pointer-events: auto;
+}
+
+.chip {
+	flex: none;
+	height: 1.875rem;
+	padding: 0 .75rem;
+	border-radius: 999px;
+	background: var(--fill);
+	font-weight: 500;
+	white-space: nowrap;
+	transition: background-color .5s var(--out), transform .12s var(--out);
+}
+
+.chip:active {
+	background: var(--fill-3);
+	transform: scale(.96);
+	transition-duration: .08s;
+}
+
+/* The operation that just ran: tinted at once, easing back as the attribute is removed. */
+.chip[data-done] {
+	background: var(--accent-soft);
+	transition-duration: 0s;
+}
+
+.chip.primary,
+.toggle[aria-pressed="true"] {
+	background: var(--accent);
+	color: #fff;
+}
+
+.toggle {
+	min-width: 2.25rem;
+	padding: 0 .625rem;
+	font-family: var(--mono);
+}
+
+#replace input[type="text"] {
+	width: 11rem;
+	height: 1.875rem;
+	font-family: var(--mono);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.icon:not(:disabled):hover {
+		background: var(--fill);
+	}
+
+	.chip:hover {
+		background: var(--fill-2);
+		transition-duration: .12s;
+	}
+
+	.chip.primary:hover,
+	.toggle[aria-pressed="true"]:hover {
+		background: var(--accent);
+		filter: brightness(1.08);
+	}
+}
+
+/* Search results: every panel flows into the one row and only matching chips stay. */
+
+.bar[data-search] .ops {
+	display: flex;
+	gap: .375rem;
+}
+
+.bar[data-search] .panel {
+	display: contents;
+	visibility: visible;
+	pointer-events: auto;
+	transition: none; /* results from other tabs must be there, and focusable, at once */
+}
+
+.bar[data-search] #replace > * {
+	display: none;
+}
+
+.bar[data-search] .tabs {
+	opacity: .4;
+}
+
+.bar[data-search] .chip::before {
+	content: attr(data-group);
+	margin-right: .375rem;
+	font-weight: 400;
+	color: var(--ink-2);
+}
+
+.chip[data-first] {
+	box-shadow: inset 0 0 0 1.5px var(--accent-ink);
+}
+
+.chip[data-first]::after {
+	content: "\21B5";
+	margin-left: .375rem;
+	color: var(--ink-2);
+}
+
+.none {
+	margin: 0;
+	color: var(--ink-2);
+	white-space: nowrap;
+}
+
+/* Bottom dock. The text fades out behind it; the capsules float above. */
+
+.dock {
+	position: absolute;
+	inset: auto 0 0;
+	z-index: 1;
+	display: flex;
+	align-items: flex-end;
+	gap: .5rem;
+	padding: 2.5rem var(--side) calc(.875rem + env(safe-area-inset-bottom));
+	background: linear-gradient(rgb(var(--bg-rgb) / 0), rgb(var(--bg-rgb) / .92) 42%, rgb(var(--bg-rgb)) 75%);
+	user-select: none;
+	-webkit-user-select: none;
+	pointer-events: none;
+}
+
+.glass {
+	border-radius: 999px;
+	background: var(--glass);
+	-webkit-backdrop-filter: blur(24px) saturate(180%);
+	backdrop-filter: blur(24px) saturate(180%);
+	box-shadow: var(--shadow), inset 0 0 0 .5px var(--glass-edge);
+	pointer-events: auto;
+}
+
+/* Status capsule. Shows the counts; a message takes their place for a moment,
+   and the capsule's width follows whichever is showing. */
+
+.status {
+	position: relative;
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	height: 2.25rem;
+	padding: 0 .875rem;
+	overflow: hidden;
+	white-space: nowrap;
+	color: var(--ink-2);
+	font-variant-numeric: tabular-nums;
+}
+
+.status b {
+	font-weight: 600;
+	color: var(--ink);
+}
+
+#stats em {
+	margin-right: .5rem;
+	font-style: normal;
+	font-weight: 600;
+	color: var(--accent-ink);
+}
+
+#stats span + span::before {
+	content: "\00B7";
+	margin: 0 .4375rem;
+	color: var(--ink-3);
+}
+
+#stats,
+#say {
+	transition: opacity .2s, transform .35s var(--spring), filter .2s;
+}
+
+#say {
+	position: absolute;
+	left: .875rem;
+	min-width: 0;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-weight: 500;
+	color: var(--ink);
+	opacity: 0;
+	transform: translateY(.5rem);
+	filter: blur(4px);
+}
+
+#say::before {
+	content: "";
+	display: inline-block;
+	width: 1rem;
+	height: 1rem;
+	margin-right: .375rem;
+	vertical-align: -.1875rem;
+	border-radius: 50%;
+	background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.6 8.3 2.3 2.3 4.5-4.9'/%3E%3C/svg%3E") center / contain;
+}
+
+.status[data-say="warn"] #say::before,
+.status[data-say="error"] #say::before {
+	background-color: var(--warn);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M8 4.4v4.2M8 11.4v.2'/%3E%3C/svg%3E");
+}
+
+.status[data-say="error"] #say::before {
+	background-color: var(--error);
+}
+
+.status[data-say] #stats {
+	position: absolute;
+	opacity: 0;
+	transform: translateY(-.5rem);
+	filter: blur(4px);
+}
+
+.status[data-say] #say {
+	position: static;
+	opacity: 1;
+	transform: none;
+	filter: none;
+}
+
+.restore {
+	height: 2.25rem;
+	padding: 0 .875rem;
+	font-weight: 500;
+	color: var(--accent-ink);
+	transition: transform .12s var(--out);
+}
+
+.restore:active {
+	transform: scale(.96);
 }
 
 .actions {
 	display: flex;
-	gap: 8px;
+	flex: none;
+	margin-left: auto;
+	padding: 2px;
 }
 
-/* Status Toast */
-.status-message {
+/* A file dragged over the window */
+
+.app[data-drop]::after {
+	content: "Drop to open";
 	position: absolute;
-	bottom: 20px;
-	left: 50%;
-	transform: translateX(-50%);
-	z-index: 10;
+	inset: .75rem;
+	z-index: 2;
+	display: grid;
+	place-items: center;
+	border: 2px dashed var(--accent-ink);
+	border-radius: 1.5rem;
+	background: linear-gradient(var(--accent-soft), var(--accent-soft)), rgb(var(--bg-rgb) / .86);
+	-webkit-backdrop-filter: blur(8px);
+	backdrop-filter: blur(8px);
+	font-size: 1.25rem;
+	font-weight: 600;
+	color: var(--accent-ink);
 	pointer-events: none;
 }
 
-.status-popup {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	padding: 8px 16px;
-	border-radius: 999px;
-	font-size: 0.85rem;
-	font-weight: 500;
-	box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
-	animation: popUp 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
+/* Narrower windows: search folds to an icon and opens over the tab strip. */
 
-.status-popup.ok {
-	background: #064e3b;
-	border: 1px solid #059669;
-	color: #a7f3d0;
-}
-
-.status-popup.ok .status-dot {
-	width: 8px;
-	height: 8px;
-	background: #34d399;
-	border-radius: 50%;
-	box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.3);
-}
-
-.status-popup.err {
-	background: #450a0a;
-	border: 1px solid #b91c1c;
-	color: #fecaca;
-}
-
-@keyframes popUp {
-	from {
-		opacity: 0;
-		transform: translateY(10px) scale(0.9);
+@media (max-width: 64rem) {
+	.search {
+		flex-basis: 2rem;
+		transition: flex-basis .2s var(--out);
 	}
 
-	to {
-		opacity: 1;
-		transform: translateY(0) scale(1);
+	.search kbd {
+		display: none;
+	}
+
+	.search input {
+		padding: 0 0 0 1.875rem;
+	}
+
+	.search input::placeholder {
+		color: transparent;
+	}
+
+	.search:focus-within,
+	.bar[data-search] .search {
+		flex: 1 1 2rem;
+	}
+
+	.search:focus-within input,
+	.bar[data-search] .search input {
+		padding-right: .75rem;
+	}
+
+	.search:focus-within input::placeholder {
+		color: var(--ink-2);
+	}
+
+	.search:focus-within ~ .tabs,
+	.bar[data-search] .tabs {
+		display: none;
 	}
 }
 
-/* Toolbar Sections */
-.toolbar-section {
-	margin-bottom: 16px;
+@media (max-width: 50rem) {
+	:root {
+		--edge: .75rem;
+	}
+
+	h1 {
+		display: none;
+	}
+
+	.row {
+		gap: .375rem;
+	}
 }
 
-.toolbar-section:last-child {
-	margin-bottom: 0;
+/* Phones: the two counts that matter most, and a replace form that fits the row. */
+
+@media (max-width: 34rem) {
+	#stats span:nth-of-type(n + 3) {
+		display: none;
+	}
+
+	#replace[data-on] {
+		width: 100%;
+	}
+
+	#replace input[type="text"] {
+		flex: 1 1 0;
+		width: 0;
+		padding: 0 .625rem;
+	}
 }
 
-.section-label {
-	font-size: 0.7rem;
-	text-transform: uppercase;
-	letter-spacing: 1px;
-	color: var(--secondary);
-	margin-bottom: 8px;
-	font-weight: 700;
-	opacity: 0.8;
+/* Touch: finger-sized targets, and 16px text so iOS does not zoom into a focused field. */
+
+@media (pointer: coarse) {
+	:root {
+		--ops: 3.125rem;
+	}
+
+	#text,
+	.search input,
+	#replace input[type="text"] {
+		font-size: 1rem;
+	}
+
+	.chip,
+	#replace input[type="text"] {
+		height: 2.25rem;
+	}
+
+	.chip {
+		padding: 0 .875rem;
+	}
+
+	.tabs label {
+		height: 2rem;
+	}
+
+	.search input,
+	.icon {
+		height: 2.25rem;
+		min-width: 2.25rem;
+	}
+
+	.status,
+	.restore {
+		height: 2.5rem;
+	}
 }
 
-.toolbar {
-	display: flex;
-	flex-direction: column;
-	padding-top: 16px;
-	padding-bottom: 16px;
+/* Stated preferences */
+
+@media (prefers-reduced-motion: reduce) {
+	.thumb,
+	.search {
+		transition: none;
+	}
+
+	.panel,
+	#stats,
+	#say {
+		transform: none !important;
+	}
+}
+
+@media (prefers-reduced-transparency: reduce) {
+	.bar::before,
+	.glass,
+	.app[data-drop]::after {
+		background: var(--bg);
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+}
+
+@media (prefers-contrast: more) {
+	:root {
+		--ink-2: var(--ink);
+		--ink-3: var(--ink-2);
+		--glass: var(--bg);
+		--glass-edge: var(--ink);
+	}
+
+	.chip,
+	.tabs,
+	.search input,
+	#replace input[type="text"] {
+		box-shadow: inset 0 0 0 1px var(--ink);
+	}
 }

@@ -2,107 +2,197 @@
 <html lang="en">
 
 <head>
-	<meta charset="UTF-8" />
-	<title>Text Master</title>
-	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<title>TextMaster</title>
+	<meta name="description"
+		content="A fast text pad with one-click operations: change case, clean up, sort lines, find and replace, encode, and work with DNA and RNA sequences. Every result is copied for you.">
 	<meta name="author" content="Henry Li">
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link
-		href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&family=Roboto:wght@400;500;700&display=swap"
-		rel="stylesheet">
-	<link rel="stylesheet" href="styles.css" />
-	<link rel="apple-touch-icon" sizes="180x180" href="static/apple-touch-icon.png">
+	<meta name="color-scheme" content="light dark">
+	<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+	<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
+	<link rel="stylesheet" href="styles.css">
+	<script src="ops.js" defer></script>
+	<script src="app.js" defer></script>
 	<link rel="icon" type="image/png" sizes="32x32" href="static/favicon-32x32.png">
 	<link rel="icon" type="image/png" sizes="16x16" href="static/favicon-16x16.png">
+	<link rel="icon" type="image/svg+xml" href="static/icon.svg">
+	<link rel="apple-touch-icon" sizes="180x180" href="static/apple-touch-icon.png">
 	<link rel="manifest" href="static/site.webmanifest">
 </head>
 
 <body>
-	<div class="app-wrapper">
-		<div class="container">
-			<header>
-				<div class="header-content">
-					<h1>Text Master</h1>
-					<div class="pill-badge-outlined">
-						<span class="pill-dot"></span>
-						<span>Live v2.0</span>
-					</div>
-				</div>
-				<p class="subtitle">
-					Type or paste text below. Click an operation to convert and <span
-						class="highlight">auto-copy</span>.
-				</p>
-			</header>
+	<main class="app" id="app">
+		<textarea id="text" aria-label="Text" spellcheck="false" autocomplete="off" autofocus
+			placeholder="Type or paste text, or drop a file.&#10;Pick an operation above: it changes the text and copies the result."></textarea>
 
-			<section class="toolbar" aria-label="Text tools">
-			
-				<div class="toolbar-section">
-					<div class="section-label">Transformation</div>
-					<div class="toolbar-row">
-						<button id="sentence" class="btn">Sentence</button>
-						<button id="lower" class="btn">lower</button>
-						<button id="upper" class="btn">UPPER</button>
-						<button id="capitalized" class="btn">Capitalized</button>
-						<button id="title" class="btn">Title Case</button>
-						<button id="alternating" class="btn">aLtErNaTiNg</button>
-						<button id="inverse" class="btn">InVeRsE</button>
-						<button id="underscores" class="btn">_ &rarr; Space</button>
-						<button id="to_underscores" class="btn">Space &rarr; _</button>
-					</div>
-				</div>
-			
-				<div class="toolbar-section">
-					<div class="section-label">Remove</div>
-					<div class="toolbar-row">
-						<button id="rm_space" class="btn">Space</button>
-						<button id="rm_numbers" class="btn">Numbers</button>
-						<button id="rm_upper" class="btn">Upper</button>
-						<button id="rm_lower" class="btn">Lower</button>
-						<button id="rm_punctuation" class="btn">,.?!$</button>
-						<button id="rm_lines" class="btn">Empty Lines</button>
-						<button id="rm_nonascii" class="btn">Non-ASCII</button>
-						<button id="rm_tags" class="btn">HTML Tags</button>
-					</div>
-				</div>
-			
-				<div class="toolbar-section">
-					<div class="section-label">Bioinformatics</div>
-					<div class="toolbar-row">
-						<button id="fasta" class="btn">FASTA</button>
-						<button id="bio_clean" class="btn">Clean</button>
-						<button id="bio_transcribe" class="btn">DNA &rarr; RNA</button>
-						<button id="bio_revcomp" class="btn">Rev-Comp</button>
-						<button id="bio_translate" class="btn">DNA &rarr; Protein</button>
-					</div>
-				</div>
-			</section>
+		<header class="bar" id="bar">
+			<div class="row">
+				<h1>TextMaster <small>3.0</small></h1>
 
-			<div class="editor-expand-area">
-				<textarea id="content" maxlength="100000" placeholder="Type or paste your content here..."
-					spellcheck="false" autofocus></textarea>
-				<div class="status-message" id="status" aria-live="polite"></div>
-			</div>
+				<form class="search" id="search" role="search">
+					<input type="search" id="q" placeholder="Search" aria-label="Search operations" autocomplete="off"
+						autocapitalize="off" spellcheck="false">
+					<kbd id="shortcut" aria-hidden="true"></kbd>
+				</form>
 
-			<footer class="app-footer">
-				<div class="stats" aria-live="polite">
-					<span><strong id="char_count">0</strong> chars</span>
-					<span><strong id="word_count">0</strong> words</span>
-					<span><strong id="sent_count">0</strong> sentences</span>
-					<span><strong id="line_count">0</strong> lines</span>
+				<div class="tabs" id="tabs" role="radiogroup" aria-label="Operation group">
+					<i class="thumb"></i>
+					<input type="radio" name="tab" id="tab-case" value="case" checked><label for="tab-case">Case</label>
+					<input type="radio" name="tab" id="tab-naming" value="naming"><label for="tab-naming">Naming</label>
+					<input type="radio" name="tab" id="tab-remove" value="remove"><label for="tab-remove">Remove</label>
+					<input type="radio" name="tab" id="tab-lines" value="lines"><label for="tab-lines">Lines</label>
+					<input type="radio" name="tab" id="tab-replace" value="replace"><label for="tab-replace">Replace</label>
+					<input type="radio" name="tab" id="tab-encode" value="encode"><label for="tab-encode">Encode</label>
+					<input type="radio" name="tab" id="tab-sequence" value="sequence"><label for="tab-sequence">Sequence</label>
 				</div>
-				<div class="actions">
-					<button id="clear" class="btn btn-text text-danger">Clear</button>
-					<button id="download" class="btn btn-filled icon-btn">
-						<span>Download</span>
-						<span class="icon">↓</span>
+
+				<div class="history">
+					<button class="icon" id="undo" aria-label="Undo" title="Undo" disabled>
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 13.5 4 9l4.5-4.5" /><path d="M4 9h9.5a5.5 5.5 0 0 1 0 11H11" /></svg>
+					</button>
+					<button class="icon" id="redo" aria-label="Redo" title="Redo" disabled>
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 13.5 20 9l-4.5-4.5" /><path d="M20 9h-9.5a5.5 5.5 0 0 0 0 11H13" /></svg>
 					</button>
 				</div>
-			</footer>
-		</div>
-	</div>
+			</div>
 
-	<script src="converter.js"></script>
+			<div class="ops" id="ops">
+				<div class="panel" role="group" aria-label="Case">
+					<button class="chip" data-op="sentence" title="Capitalize the first word of each sentence">Sentence case</button>
+					<button class="chip" data-op="lower" title="Make every letter lowercase" data-k="small">lowercase</button>
+					<button class="chip" data-op="upper" title="Make every letter uppercase" data-k="caps capitals">UPPERCASE</button>
+					<button class="chip" data-op="capitalized" title="Capitalize the first letter of every word">Capitalized Case</button>
+					<button class="chip" data-op="title" title="Capitalize words as in a headline, leaving small words such as of and the lowercase">Title Case</button>
+					<button class="chip" data-op="alternating" title="Alternate lowercase and uppercase letters">aLtErNaTiNg</button>
+					<button class="chip" data-op="inverse" title="Swap the case of every letter" data-k="invert toggle">InVeRsE</button>
+				</div>
+
+				<div class="panel" role="group" aria-label="Naming">
+					<button class="chip" data-op="camel" title="Join the words on each line as camelCase">camelCase</button>
+					<button class="chip" data-op="pascal" title="Join the words on each line as PascalCase">PascalCase</button>
+					<button class="chip" data-op="snake" title="Join the words on each line with underscores, in lowercase">snake_case</button>
+					<button class="chip" data-op="kebab" title="Join the words on each line with hyphens, in lowercase" data-k="slug dash">kebab-case</button>
+					<button class="chip" data-op="constant" title="Join the words on each line with underscores, in uppercase" data-k="screaming">CONSTANT_CASE</button>
+					<button class="chip" data-op="space-to-underscore" title="Replace every space with an underscore">Space &rarr; _</button>
+					<button class="chip" data-op="underscore-to-space" title="Replace every underscore with a space">_ &rarr; Space</button>
+				</div>
+
+				<div class="panel" role="group" aria-label="Remove">
+					<button class="chip" data-op="rm-extra-spaces" title="Collapse repeated spaces and trim both ends of each line">Extra spaces</button>
+					<button class="chip" data-op="rm-whitespace" title="Remove all spaces, tabs and line breaks">Whitespace</button>
+					<button class="chip" data-op="rm-breaks" title="Join all lines into one, separated by single spaces" data-k="newlines unwrap">Line breaks</button>
+					<button class="chip" data-op="rm-numbers" title="Remove all digits">Numbers</button>
+					<button class="chip" data-op="rm-punctuation" title="Remove punctuation and symbols">Punctuation</button>
+					<button class="chip" data-op="rm-upper" title="Remove uppercase letters">Uppercase</button>
+					<button class="chip" data-op="rm-lower" title="Remove lowercase letters">Lowercase</button>
+					<button class="chip" data-op="rm-accents" title="Strip accents from letters, so é becomes e" data-k="diacritics">Accents</button>
+					<button class="chip" data-op="rm-smart" title="Straighten curly quotes, and turn long dashes, ellipses and special spaces into plain ones" data-k="typographic">Smart punctuation</button>
+					<button class="chip" data-op="rm-nonascii" title="Remove every character outside basic ASCII" data-k="unicode emoji">Non-ASCII</button>
+					<button class="chip" data-op="rm-tags" title="Strip HTML tags, comments, scripts and styles" data-k="markup">HTML tags</button>
+				</div>
+
+				<div class="panel" role="group" aria-label="Lines">
+					<button class="chip" data-op="sort-az" title="Sort lines in natural order, ignoring case" data-k="ascending alphabetical">Sort A &rarr; Z</button>
+					<button class="chip" data-op="sort-za" title="Sort lines in reverse natural order, ignoring case" data-k="descending alphabetical">Sort Z &rarr; A</button>
+					<button class="chip" data-op="reverse-lines" title="Reverse the order of the lines" data-k="flip">Reverse</button>
+					<button class="chip" data-op="shuffle" title="Put the lines in random order" data-k="randomize">Shuffle</button>
+					<button class="chip" data-op="dedupe" title="Remove repeated lines, keeping the first of each" data-k="unique dedupe">Remove duplicates</button>
+					<button class="chip" data-op="rm-empty" title="Remove blank lines">Remove empty</button>
+					<button class="chip" data-op="trim" title="Remove spaces at the start and end of each line">Trim</button>
+					<button class="chip" data-op="join" title="Join the lines into one comma-separated list" data-k="csv">Lines &rarr; a, b, c</button>
+					<button class="chip" data-op="split" title="Split a comma-separated list into one item per line" data-k="csv">a, b, c &rarr; Lines</button>
+				</div>
+
+				<form class="panel" id="replace" role="group" aria-label="Replace">
+					<input type="text" name="find" placeholder="Find" aria-label="Find" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+					<input type="text" name="with" placeholder="Replace with" aria-label="Replace with" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+					<button type="button" class="chip toggle" name="matchCase" aria-pressed="false" aria-label="Match case" title="Match uppercase and lowercase exactly">Aa</button>
+					<button type="button" class="chip toggle" name="regex" aria-pressed="false" aria-label="Regular expression" title="Read Find as a regular expression">.*</button>
+					<button class="chip primary">Replace all</button>
+				</form>
+
+				<div class="panel" role="group" aria-label="Encode">
+					<button class="chip" data-op="url-encode" title="Percent-encode text for use in a URL">URL encode</button>
+					<button class="chip" data-op="url-decode" title="Decode percent-encoded text">URL decode</button>
+					<button class="chip" data-op="base64-encode" title="Encode text as Base64">Base64 encode</button>
+					<button class="chip" data-op="base64-decode" title="Decode Base64 back to text">Base64 decode</button>
+					<button class="chip" data-op="html-escape" title="Turn &lt; &gt; &amp; and quotes into HTML entities">HTML escape</button>
+					<button class="chip" data-op="html-unescape" title="Turn HTML entities back into characters">HTML unescape</button>
+					<button class="chip" data-op="json-format" title="Indent JSON with two spaces" data-k="pretty beautify">JSON format</button>
+					<button class="chip" data-op="json-minify" title="Remove the whitespace from JSON" data-k="compact">JSON minify</button>
+				</div>
+
+				<div class="panel" role="group" aria-label="Sequence">
+					<button class="chip" data-op="fasta-wrap" title="Wrap each sequence at 60 characters per line, keeping header lines">FASTA wrap</button>
+					<button class="chip" data-op="fasta-unwrap" title="Put each sequence on a single line, keeping header lines" data-k="fasta linearize">Unwrap</button>
+					<button class="chip" data-op="seq-clean" title="Keep only nucleotide letters, in uppercase: drops numbers, spaces and gaps" data-k="dna rna">Clean</button>
+					<button class="chip" data-op="dna-to-rna" title="Transcribe: T becomes U">DNA &rarr; RNA</button>
+					<button class="chip" data-op="rna-to-dna" title="Reverse transcribe: U becomes T">RNA &rarr; DNA</button>
+					<button class="chip" data-op="seq-reverse" title="Reverse each sequence">Reverse</button>
+					<button class="chip" data-op="seq-complement" title="Swap each base for its pair, including IUPAC codes">Complement</button>
+					<button class="chip" data-op="seq-revcomp" title="Reverse each sequence and swap each base for its pair" data-k="revcomp">Reverse complement</button>
+					<button class="chip" data-op="seq-translate" title="Translate nucleotides to protein with the standard genetic code" data-k="amino acids">Translate</button>
+				</div>
+
+				<p class="none" id="none" hidden>No operation matches</p>
+			</div>
+		</header>
+
+		<script>
+			// Tabs. Inline and directly after the bar, so the tab used last is in place before the bar
+			// is first painted. Until this has run no panel shows and the thumb is not drawn, which
+			// rules out a glimpse of the wrong tab on a slow connection.
+			(() => {
+				const tabs = document.getElementById('tabs');
+				const radios = [...tabs.querySelectorAll('input')];
+				const panels = [...document.querySelectorAll('.panel')];
+				const show = () => {
+					const on = radios.findIndex(radio => radio.checked);
+					tabs.style.setProperty('--i', on);
+					panels.forEach((panel, i) => {
+						panel.toggleAttribute('data-on', i === on);
+						panel.style.setProperty('--from', Math.sign(i - on));
+					});
+					radios[on].nextElementSibling.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+					try { localStorage.setItem('tm.tab', radios[on].value); } catch { }
+				};
+				try { tabs.querySelector(`[value="${localStorage.getItem('tm.tab')}"]`).checked = true; } catch { }
+				tabs.addEventListener('change', show);
+				// A clicked label would hand keyboard focus to its radio button. Select the tab directly
+				// instead, so focus and the selection stay in the text. The keyboard still reaches the radios.
+				tabs.addEventListener('click', e => {
+					const radio = document.getElementById(e.target.htmlFor);
+					if (!radio) return;
+					e.preventDefault();
+					radio.checked = true;
+					radio.dispatchEvent(new Event('change', { bubbles: true }));
+				});
+				show();
+			})();
+		</script>
+
+		<footer class="dock">
+			<div class="status glass" id="status" hidden>
+				<span id="stats"></span>
+				<span id="say" role="status"></span>
+			</div>
+			<button class="restore glass" id="restore" hidden>Restore previous text</button>
+
+			<div class="actions glass">
+				<button class="icon" id="clear" aria-label="Clear" title="Clear" disabled>
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15" /><path d="M9.5 7V5.6A1.6 1.6 0 0 1 11.1 4h1.8a1.6 1.6 0 0 1 1.6 1.6V7" /><path d="m6.5 7 .8 11.2A1.9 1.9 0 0 0 9.2 20h5.6a1.9 1.9 0 0 0 1.9-1.8L17.5 7" /><path d="M10.2 11v5m3.6-5v5" /></svg>
+				</button>
+				<button class="icon" id="save" aria-label="Download" title="Download as a text file" disabled>
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11.5" /><path d="m7 11 5 5 5-5" /><path d="M5 20h14" /></svg>
+				</button>
+				<button class="icon labeled" id="copy" title="Copy the text, or the selection" disabled>
+					<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.6" /><path d="M15.5 8.5V6.6A2.6 2.6 0 0 0 12.9 4H6.6A2.6 2.6 0 0 0 4 6.6v6.3a2.6 2.6 0 0 0 2.6 2.6h1.9" /></svg>
+					Copy
+				</button>
+			</div>
+		</footer>
+	</main>
 </body>
 
 </html>

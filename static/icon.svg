@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+	<title>TextMaster</title>
+	<!-- Three lines of text and a caret, drawn on a 16-unit grid so the 16 and 32 pixel renders land on whole pixels. -->
+	<defs>
+		<linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#bf1414"/>
+			<stop offset="1" stop-color="#960000"/>
+		</linearGradient>
+	</defs>
+	<rect id="tile" width="16" height="16" rx="3.6" fill="url(#red)"/>
+	<g id="glyph" fill="#fff">
+		<rect x="3" y="3" width="10" height="2" rx="1"/>
+		<rect x="3" y="7" width="7" height="2" rx="1"/>
+		<rect x="3" y="11" width="4" height="2" rx="1"/>
+		<rect x="9" y="10" width="2" height="4" rx="1"/>
+	</g>
+</svg>
